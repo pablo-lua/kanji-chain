@@ -54,7 +54,7 @@
 				<p class="eyebrow" id="heroEyebrow">準備</p>
 				<h2 id="heroTitle">Escolha como quer estudar agora</h2>
 				<p class="hero-text" id="heroText">
-					Comece o treino diário, faça uma sessão extra, revise, reveja uma sessão antiga ou explore a corrente de um kanji manualmente.
+					Comece o treino diário, faça uma sessão extra ou explore a corrente de um kanji manualmente.
 				</p>
 			</div>
 		</section>
@@ -75,18 +75,38 @@
 				<button id="startExtraButton" type="button" class="status-button">Fazer sessão extra</button>
 			</div>
 
-			<div class="start-card">
+			<div class="start-card coming-soon-card">
 				<p class="start-kicker">復習</p>
 				<h3>Revisão</h3>
 				<p>Priorize kanji e palavras que já apareceram antes.</p>
-				<button id="startReviewButton" type="button" class="status-button">Fazer revisão</button>
+				<button
+					id="startReviewButton"
+					type="button"
+					class="status-button coming-soon-button"
+					data-coming-soon="true"
+					disabled
+					aria-disabled="true"
+				>
+					<span class="coming-soon-button-label">Em breve</span>
+					<span>Fazer revisão</span>
+				</button>
 			</div>
 
-			<div class="start-card">
+			<div class="start-card coming-soon-card">
 				<p class="start-kicker">履歴</p>
 				<h3>Sessão anterior</h3>
 				<p>Reabra uma corrente antiga para rever o caminho.</p>
-				<button id="reviewPreviousButton" type="button" class="status-button">Rever sessão anterior</button>
+				<button
+					id="reviewPreviousButton"
+					type="button"
+					class="status-button coming-soon-button"
+					data-coming-soon="true"
+					disabled
+					aria-disabled="true"
+				>
+					<span class="coming-soon-button-label">Em breve</span>
+					<span>Rever sessão anterior</span>
+				</button>
 			</div>
 
 			<div class="start-card manual-start">

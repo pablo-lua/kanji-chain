@@ -311,18 +311,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 	elements.startExtraButton.addEventListener("click", () => {
 		startSession("extra", elements.startExtraButton);
 	});
-	elements.startReviewButton.addEventListener("click", async () => {
-		await Swal.fire({
-			icon: "info",
-			title: "Revisão ainda indisponível",
-			text: "A sessão de revisão será adicionada em uma próxima etapa.",
-			confirmButtonText: "Entendi",
-		});
-	});
-	elements.reviewPreviousButton.addEventListener("click", () => {
-		startSession("previous", elements.reviewPreviousButton);
-	});
-
 
 	elements.searchKanjiButton.addEventListener("click", () => {
 		const char = elements.kanjiInput.value.trim().slice(0, 1);
@@ -1255,7 +1243,7 @@ function finishSession() {
 
 	elements.heroEyebrow.textContent = "準備";
 	elements.heroTitle.textContent = "Escolha como quer estudar agora";
-	elements.heroText.textContent = "Comece o treino diário, faça uma sessão extra, revise, reveja uma sessão antiga ou explore a corrente de um kanji manualmente.";
+	elements.heroText.textContent = "Comece o treino diário, faça uma sessão extra ou explore a corrente de um kanji manualmente.";
 
 	updateDailyStartState();
 	window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1326,7 +1314,13 @@ function setLoadingState(
 	].filter(Boolean);
 
 	for (const button of buttons) {
-		button.disabled = isLoading;
+		const isComingSoon = button.dataset.comingSoon === "true";
+
+		button.disabled = isLoading || isComingSoon;
+		button.setAttribute(
+			"aria-disabled",
+			String(isLoading || isComingSoon)
+		);
 
 		if (!isLoading && button.classList.contains("is-action-loading")) {
 			button.textContent =

@@ -1,0 +1,39 @@
+{
+	"type": "module",
+	"name": "kanji-chain",
+	"version": "1.0.0",
+	"description": "",
+	"main": "electron/entry.js",
+	"scripts": {
+		"dev": "nodemon src/server.js",
+		"start": "node src/server.js",
+		"electron": "electron .",
+		"make:linux": "electron-forge make --platform=linux --arch=x64",
+		"make:windows": "electron-forge make --platform=win32 --arch=x64"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"adm-zip": "^0.6.0",
+		"better-sqlite3": "^12.10.1",
+		"dotenv": "^17.4.2",
+		"electron-squirrel-startup": "^1.0.1",
+		"express": "^5.2.1"
+	},
+	"devDependencies": {
+		"@electron-forge/cli": "^7.11.2",
+		"@electron-forge/maker-deb": "^7.11.2",
+		"@electron-forge/maker-squirrel": "^7.11.2",
+		"@electron-forge/plugin-auto-unpack-natives": "^7.11.2",
+		"@electron/rebuild": "^4.2.0",
+		"electron": "^43.2.0",
+		"nodemon": "^3.1.14"
+	},
+	"allowScripts": {
+		"better-sqlite3@12.10.1": true
+	},
+	"config": {
+		"forge": "./forge.config.cjs"
+	}
+}

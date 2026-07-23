@@ -1,0 +1,13 @@
+node_modules/
+out/
+release/
+
+src/data/
+
+.env
+
+# IDE
+.idea/
+.vscode/
+
+*.log

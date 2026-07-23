@@ -46,6 +46,28 @@ https://github.com/Doublevil/JmdictFurigana
 
 JmdictFurigana is distributed under the MIT License.
 
+## KanjiVG
+
+Kanji Chain uses kanji stroke-order diagrams provided by the KanjiVG project.
+
+KanjiVG provides SVG vector graphics describing kanji stroke shapes, directions and stroke order.
+
+Project website:
+
+https://kanjivg.tagaini.net/
+
+Project repository:
+
+https://github.com/KanjiVG/kanjivg
+
+Licence:
+
+https://creativecommons.org/licenses/by-sa/3.0/
+
+KanjiVG is copyright © Ulrich Apel and is distributed under the Creative Commons Attribution-ShareAlike 3.0 Unported licence.
+
+Kanji Chain retrieves and displays the original KanjiVG SVG files without modifying their graphical data.
+
 ## Data processing and updates
 
 Kanji Chain does not include the generated dictionary database in its source repository.
@@ -56,6 +78,6 @@ The application downloads and rebuilds the dictionary data every 30 days. Update
 
 ## No endorsement
 
-Kanji Chain is an independent project and is not affiliated with or endorsed by the Electronic Dictionary Research and Development Group or the maintainers of JmdictFurigana.
+Kanji Chain is an independent project and is not affiliated with or endorsed by the Electronic Dictionary Research and Development Group, Doublevil, Ulrich Apel or the KanjiVG project.
 
 All names, data and resources remain under the ownership and licences of their respective authors and maintainers.

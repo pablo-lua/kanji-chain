@@ -1,4 +1,5 @@
 let elements;
+let activeKanjiStrokeOrderTooltip = null;
 
 const RATING_LABELS = {
 	terrible: "Péssimo",
@@ -249,17 +250,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 	});
 
 	document.addEventListener("click", (event) => {
+		const kanjiElement = event.target.closest(".kanji");
+
+		if (kanjiElement) {
+			event.preventDefault();
+			showKanjiStrokeOrderTooltip(kanjiElement);
+			return;
+		}
+
 		const chainNode = event.target.closest("button.chain-node");
 
 		if (chainNode) {
 			renderChainSelectionWithoutScroll(chainNode.dataset.chainIndex);
-			return;
-		}
-
-		const kanjiElement = event.target.closest(".kanji");
-
-		if (kanjiElement) {
-			console.log("Kanji selecionado:", kanjiElement.dataset.kanji || kanjiElement.textContent.trim());
 		}
 	});
 
@@ -268,15 +270,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 			return;
 		}
 
-		const chainNode = event.target.closest("button.chain-node");
 		const kanjiElement = event.target.closest(".kanji");
+
+		if (kanjiElement) {
+			event.preventDefault();
+			showKanjiStrokeOrderTooltip(kanjiElement);
+			return;
+		}
+
+		const chainNode = event.target.closest("button.chain-node");
 
 		if (chainNode) {
 			event.preventDefault();
 			renderChainSelectionWithoutScroll(chainNode.dataset.chainIndex);
-		} else if (kanjiElement) {
-			event.preventDefault();
-			console.log("Kanji selecionado:", kanjiElement.dataset.kanji || kanjiElement.textContent.trim());
 		}
 	});
 
@@ -1967,6 +1973,109 @@ function escapeHtml(value) {
 		.replaceAll(">", "&gt;")
 		.replaceAll('"', "&quot;")
 		.replaceAll("'", "&#039;");
+}
+
+function getKanjiFromElement(kanjiElement) {
+	const value = kanjiElement?.dataset.kanji || kanjiElement?.textContent || "";
+
+	return Array.from(String(value).trim())[0] ?? "";
+}
+
+function createKanjiStrokeOrderContent(kanji) {
+	const content = document.createElement("div");
+	content.setAttribute("role", "status");
+	content.style.display = "grid";
+	content.style.gap = "8px";
+	content.style.minWidth = "190px";
+	content.style.padding = "4px";
+	content.style.placeItems = "center";
+	content.style.textAlign = "center";
+
+	const title = document.createElement("strong");
+	title.textContent = `Ordem de escrita — ${kanji}`;
+
+	const status = document.createElement("span");
+	status.textContent = "Carregando ordem dos traços...";
+	status.style.color = "var(--muted, #686b73)";
+	status.style.fontSize = "0.82rem";
+
+	const image = document.createElement("img");
+	image.alt = `Ordem de escrita do kanji ${kanji}`;
+	image.decoding = "async";
+	image.hidden = true;
+	image.style.display = "block";
+	image.style.width = "220px";
+	image.style.maxWidth = "100%";
+	image.style.height = "auto";
+	image.style.aspectRatio = "1";
+	image.style.objectFit = "contain";
+
+	image.addEventListener("load", () => {
+		status.remove();
+		image.hidden = false;
+		content.removeAttribute("role");
+	});
+
+	image.addEventListener("error", () => {
+		image.remove();
+		status.textContent = "Ordem de escrita indisponível para este kanji.";
+	});
+
+	content.append(title, status, image);
+	image.src = `/stroke-order/${encodeURIComponent(kanji)}`;
+
+	return content;
+}
+
+function showKanjiStrokeOrderTooltip(kanjiElement) {
+	const kanji = getKanjiFromElement(kanjiElement);
+
+	if (!kanji) {
+		return;
+	}
+
+	if (typeof window.tippy !== "function") {
+		console.warn("Tippy.js não foi carregado; a ordem de escrita não pode ser exibida.");
+		return;
+	}
+
+	if (activeKanjiStrokeOrderTooltip) {
+		activeKanjiStrokeOrderTooltip.destroy();
+		activeKanjiStrokeOrderTooltip = null;
+	}
+
+	const createdTooltip = window.tippy(kanjiElement, {
+		allowHTML: true,
+		interactive: true,
+		appendTo: () => document.body,
+		placement: "auto",
+		theme: "kanji-chain",
+		maxWidth: 300,
+		trigger: "manual",
+		hideOnClick: true,
+		content: createKanjiStrokeOrderContent(kanji),
+		onClickOutside(instance) {
+			instance.hide();
+		},
+		onHidden(instance) {
+			if (activeKanjiStrokeOrderTooltip === instance) {
+				activeKanjiStrokeOrderTooltip = null;
+			}
+
+			instance.destroy();
+		},
+	});
+
+	const tooltip = Array.isArray(createdTooltip)
+		? createdTooltip[0]
+		: createdTooltip;
+
+	if (!tooltip) {
+		return;
+	}
+
+	activeKanjiStrokeOrderTooltip = tooltip;
+	tooltip.show();
 }
 
 function initializeWordDetailTooltips() {

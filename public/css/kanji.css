@@ -1719,3 +1719,48 @@ button.is-action-loading::before {
 	font-weight: 800;
 	line-height: 1.4;
 }
+
+
+/* Modos ainda nao disponiveis */
+.start-card.coming-soon-card {
+	border-style: dashed;
+	border-color: rgba(104, 107, 115, 0.28);
+	background:
+		radial-gradient(circle at top right, rgba(104, 107, 115, 0.08), transparent 42%),
+		#f8f9fb;
+	box-shadow: 0 10px 26px rgba(31, 41, 55, 0.07);
+}
+
+.start-panel .coming-soon-button,
+.start-panel .coming-soon-button:hover,
+.start-panel .coming-soon-button:focus-visible {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	cursor: not-allowed;
+	border: 1px dashed rgba(104, 107, 115, 0.4);
+	color: #858a93;
+	background: #eceef1;
+	box-shadow: none;
+	filter: grayscale(1);
+	opacity: 0.78;
+	transform: none;
+}
+
+.coming-soon-button-label {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4px 7px;
+	border: 1px solid rgba(104, 107, 115, 0.28);
+	border-radius: 999px;
+	color: #686b73;
+	background: rgba(255, 255, 255, 0.72);
+	font-size: 0.68rem;
+	font-weight: 900;
+	letter-spacing: 0.04em;
+	line-height: 1;
+	text-transform: uppercase;
+}

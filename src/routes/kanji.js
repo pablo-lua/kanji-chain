@@ -624,6 +624,10 @@ function getChain(kanjiInicial, studyConfig) {
 				w.kana_tags_json,
 				w.kanji_common,
 				w.reading_common,
+				CASE
+					WHEN uws_presence.word_id IS NULL THEN 1
+					ELSE 0
+				END AS is_new,
 				w.score_base + COALESCE(wks.kanji_score, 0) + COALESCE(sw.score_seen, 0) + COALESCE(sw.score_penalidade, 0) AS score_final,
 				(
 					SELECT
@@ -643,6 +647,11 @@ function getChain(kanjiInicial, studyConfig) {
 				score_word_resumo sw
 			ON
 				sw.word_id = w.id
+			LEFT JOIN
+				user_word_stats uws_presence
+			ON
+				uws_presence.word_id = w.id AND
+				uws_presence.dictionary_id = w.dictionary_id
 			INNER JOIN
 				words_kanji wk
 			ON
@@ -665,6 +674,10 @@ function getChain(kanjiInicial, studyConfig) {
 				COALESCE(k.frequency_rank, 5000) AS score,
 				k.id,
 				k.kanji,
+				CASE
+					WHEN uk.kanji_id IS NULL THEN 1
+					ELSE 0
+				END AS is_new,
 				k.unicode,
 				k.meanings_json,
 				k.on_readings_json,
@@ -880,6 +893,10 @@ function getChainFromSession(id) {
 
 			k.id,
 			k.kanji,
+			CASE
+				WHEN uks.kanji_id IS NULL THEN 1
+				ELSE 0
+			END AS is_new,
 			k.unicode,
 			k.meanings_json,
 			k.on_readings_json,
@@ -979,6 +996,10 @@ function getChainFromSession(id) {
 			w.kana_tags_json,
 			w.kanji_common,
 			w.reading_common,
+			CASE
+				WHEN uws_presence.word_id IS NULL THEN 1
+				ELSE 0
+			END AS is_new,
 
 			w.score_base +
 			COALESCE(wks.kanji_score, 0) +
@@ -1007,6 +1028,11 @@ function getChainFromSession(id) {
 			score_word_resumo swr
 		ON
 			swr.word_id = w.id
+		LEFT JOIN
+			user_word_stats uws_presence
+		ON
+			uws_presence.word_id = uw.word_id AND
+			uws_presence.dictionary_id = uw.dictionary_id
 		WHERE
 			uw.session_id = @sessionId
 		ORDER BY

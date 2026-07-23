@@ -527,6 +527,7 @@ function normalizeKanjiData(rawKanji, index) {
 		index,
 		position: normalizeNumber(rawKanji.position) ?? index,
 		rating: Object.hasOwn(RATING_LABELS, rawKanji.rating) ? rawKanji.rating : null,
+		isNew: Boolean(Number(rawKanji.is_new ?? rawKanji.isNew ?? 0)),
 		meaning: meanings.length ? meanings.join(", ") : "Sem significado carregado.",
 		meanings,
 		onReadings,
@@ -583,6 +584,7 @@ function normalizeWordData(rawWord, currentKanji, index) {
 		kanaTags,
 		kanjiCommon: Number(rawWord.kanji_common ?? rawWord.kanjiCommon ?? 0),
 		readingCommon: Number(rawWord.reading_common ?? rawWord.readingCommon ?? 0),
+		isNew: Boolean(Number(rawWord.is_new ?? rawWord.isNew ?? 0)),
 		scoreFinal: normalizeNumber(rawWord.score_final ?? rawWord.scoreFinal ?? rawWord.score),
 		kanjis: kanjiString,
 		kanjiList,
@@ -1408,7 +1410,12 @@ function renderCurrentView() {
 			: isCurrent
 				? "Kanji atual"
 				: "Revendo kanji visto";
-	elements.kanjiDisplay.innerHTML = renderKanjiElement(data.char, ["kanji-main"]);
+	elements.kanjiDisplay.innerHTML = `
+		<span class="kanji-main-status-wrap">
+			${renderKanjiElement(data.char, ["kanji-main"])}
+			${renderNewItemIndicator("kanji", data.isNew, ["new-item-indicator-main"])}
+		</span>
+	`;
 	elements.kanjiMeaning.innerHTML = renderMeaningBlock(data);
 	elements.kanjiReadings.innerHTML = renderReadingGroups(data);
 	elements.kanjiFrequency.innerHTML = renderKanjiStats(data);
@@ -1588,6 +1595,39 @@ function renderReasonList(data) {
 		.join("");
 }
 
+function renderNewItemIndicator(type, isNew, extraClasses = []) {
+	if (!isNew) {
+		return "";
+	}
+
+	const isWord = type === "word";
+	const description = isWord
+		? "Nova palavra — nunca estudada antes"
+		: "Novo kanji — nunca estudado antes";
+	const classes = [
+		"new-item-indicator",
+		`new-item-indicator-${isWord ? "word" : "kanji"}`,
+		...extraClasses,
+	];
+
+	return `
+		<span
+			class="${classes.join(" ")}"
+			tabindex="0"
+			aria-label="${escapeHtml(description)}"
+			data-tippy-content="${escapeHtml(description)}"
+		>
+			<span class="new-item-indicator-icon" aria-hidden="true">
+				<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+					<path d="M12 3.5c.7 3.8 2.7 5.8 6.5 6.5-3.8.7-5.8 2.7-6.5 6.5-.7-3.8-2.7-5.8-6.5-6.5 3.8-.7 5.8-2.7 6.5-6.5Z"></path>
+					<path d="M18.5 3.5c.25 1.4 1.1 2.25 2.5 2.5-1.4.25-2.25 1.1-2.5 2.5-.25-1.4-1.1-2.25-2.5-2.5 1.4-.25 2.25-1.1 2.5-2.5Z"></path>
+				</svg>
+			</span>
+			<span class="new-item-indicator-label">Novo</span>
+		</span>
+	`;
+}
+
 function renderWordCard(word, data) {
 	const commonClass = word.kanjiCommon && word.readingCommon ? "common-on" : "common-off";
 	const detailsId = `word-detail-${data.index}-${word.index}`;
@@ -1596,7 +1636,10 @@ function renderWordCard(word, data) {
 		<article class="word-card ${commonClass}">
 			<div class="word-card-header">
 				<div class="word-main">
-					<strong>${renderWordFurigana(word, data.index)}</strong>
+					<div class="word-title-row">
+						<strong>${renderWordFurigana(word, data.index)}</strong>
+						${renderNewItemIndicator("word", word.isNew)}
+					</div>
 					<span class="word-reading">${escapeHtml(word.reading || "-")}</span>
 				</div>
 
@@ -1836,6 +1879,7 @@ function renderChain() {
 				ratingClass,
 			].filter(Boolean).join(" ")}" data-chain-index="${index}" data-kanji="${escapeHtml(item.char)}">
 				${item.sourceChar ? `<span class="chain-source-badge ${sourceRatingClass}" title="${escapeHtml(sourceTitle)}">${escapeHtml(item.sourceChar)}</span>` : ""}
+				${renderNewItemIndicator("kanji", data.isNew, ["new-item-indicator-chain"])}
 				<span class="kanji-chain-wrap">${renderKanjiElement(item.char, ["kanji-chain"])}</span>
 				<small>${escapeHtml(label)}</small>
 				${data.score !== null ? `<span class="chain-score-badge">score ${escapeHtml(data.score)}</span>` : ""}
@@ -1991,6 +2035,19 @@ function initializeWordDetailTooltips() {
 			const template = contentId ? document.getElementById(contentId) : null;
 
 			return template?.innerHTML || "Detalhes indisponíveis.";
+		},
+	});
+
+	window.tippy.delegate(document.body, {
+		target: ".new-item-indicator",
+		appendTo: () => document.body,
+		placement: "top",
+		theme: "kanji-chain",
+		maxWidth: 260,
+		trigger: "mouseenter focus",
+		delay: [100, 60],
+		content(reference) {
+			return reference.dataset.tippyContent || "Item novo";
 		},
 	});
 }

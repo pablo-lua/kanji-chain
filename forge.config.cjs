@@ -21,6 +21,12 @@ const windowsIconPath = path.join(
 	"icon.ico"
 );
 
+const macIconPath = path.join(
+	__dirname,
+	"assets",
+	"icon.icns"
+);
+
 const postinstPath = path.join(
 	__dirname,
 	"electron",
@@ -34,9 +40,21 @@ module.exports = {
 
 	packagerConfig: {
 		asar: true,
-		name: packageName,
+
+		// Nome exibido no macOS e nos metadados do aplicativo.
+		name: productName,
+
+		// Nome do executável, sem espaços.
 		executableName: packageName,
+
+		// O Electron Packager escolhe automaticamente:
+		// icon.ico no Windows e icon.icns no macOS.
 		icon: iconBasePath,
+
+		appBundleId: "com.pabloluanreinhardt.kanjichain",
+		appCategoryType: "public.app-category.education",
+		appCopyright:
+			"Copyright © 2026 Pablo Luan Reinhardt",
 
 		ignore: [
 			/[\\/]src[\\/]data(?:[\\/]|$)/,
@@ -90,6 +108,16 @@ module.exports = {
 				setupIcon: windowsIconPath,
 				noMsi: true,
 			},
+		},
+		{
+			name: "@electron-forge/maker-dmg",
+			platforms: ["darwin"],
+			config: (arch) => ({
+				name: `${productName}-${arch}`,
+				icon: macIconPath,
+				format: "UDZO",
+				overwrite: true,
+			}),
 		},
 	],
 };

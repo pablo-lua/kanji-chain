@@ -33,6 +33,17 @@ jobs:
             artifact_name: kanji-chain-windows
             artifact_path: out/make/**/*.exe
 
+          - name: macOS Apple Silicon
+            os: macos-15
+            command: make:mac:arm64
+            artifact_name: kanji-chain-macos-arm64
+            artifact_path: out/make/**/*.dmg
+
+          - name: macOS Intel
+            os: macos-15-intel
+            command: make:mac:x64
+            artifact_name: kanji-chain-macos-x64
+            artifact_path: out/make/**/*.dmg
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -81,11 +92,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          find release-assets -type f \( -name "*.deb" -o -name "*.exe" \) -exec cp {} dist/ \;
+          find release-assets -type f \( -name "*.deb" -o -name "*.exe" -o -name "*.dmg" \) -exec cp {} dist/ \;
           test -n "$(find dist -type f -print -quit)"
           find dist -maxdepth 1 -type f -print
 
       - name: Create release and upload installers
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" --verify-tag --generate-notes
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*             --repo "${GITHUB_REPOSITORY}"             --verify-tag             --generate-notes

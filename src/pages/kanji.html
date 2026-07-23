@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+	<title>Kanji Chain</title>
+
+	<link rel="stylesheet" href="/css/front.css" />
+	<link rel="stylesheet" href="/css/kanji.css" />
+	<link rel="stylesheet" href="https://unpkg.com/tippy.js@6.3.7/dist/tippy.css" />
+
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+	<script src="https://unpkg.com/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js"></script>
+	<script src="/js/front.js"></script>
+	<script src="/js/kanji.js"></script>
+</head>
+<body>
+	<aside class="sidebar">
+		<div class="brand">
+			<div class="brand-symbol">漢</div>
+
+			<div>
+				<h1>Kanji Chain</h1>
+				<p>Corrente de estudo</p>
+			</div>
+		</div>
+
+		<nav class="menu">
+			<a href="/kanji" class="menu-item active">
+				<span class="sidebar-ruby">
+					<span class="sidebar-reading">きょう</span>
+					<span class="sidebar-japanese">今日</span>
+				</span>
+				<strong>Treino</strong>
+			</a>
+
+			<a href="#" class="menu-item">
+				<span class="sidebar-ruby">
+					<span class="sidebar-reading">りれき</span>
+					<span class="sidebar-japanese">履歴</span>
+				</span>
+				<strong>Histórico</strong>
+			</a>
+
+		</nav>
+
+	</aside>
+
+	<main class="page">
+		<section class="hero training-hero">
+			<div>
+				<p class="eyebrow" id="heroEyebrow">準備</p>
+				<h2 id="heroTitle">Escolha como quer estudar agora</h2>
+				<p class="hero-text" id="heroText">
+					Comece o treino diário, faça uma sessão extra, revise, reveja uma sessão antiga ou explore a corrente de um kanji manualmente.
+				</p>
+			</div>
+		</section>
+
+		<section class="start-panel" id="startPanel">
+			<div class="start-card primary-start" id="dailyStartCard">
+				<p class="start-kicker">今日</p>
+				<h3>Treino diário</h3>
+				<p id="dailyStartText"></p>
+				<small class="daily-study-estimate" id="dailyStudyEstimate"></small>
+				<button id="startDailyButton" type="button" class="primary-button">Começar diário</button>
+			</div>
+
+			<div class="start-card">
+				<p class="start-kicker">追加</p>
+				<h3>Sessão extra</h3>
+				<p>Use quando já estudou hoje, mas quer puxar mais uma corrente.</p>
+				<button id="startExtraButton" type="button" class="status-button">Fazer sessão extra</button>
+			</div>
+
+			<div class="start-card">
+				<p class="start-kicker">復習</p>
+				<h3>Revisão</h3>
+				<p>Priorize kanji e palavras que já apareceram antes.</p>
+				<button id="startReviewButton" type="button" class="status-button">Fazer revisão</button>
+			</div>
+
+			<div class="start-card">
+				<p class="start-kicker">履歴</p>
+				<h3>Sessão anterior</h3>
+				<p>Reabra uma corrente antiga para rever o caminho.</p>
+				<button id="reviewPreviousButton" type="button" class="status-button">Rever sessão anterior</button>
+			</div>
+
+			<div class="start-card manual-start">
+				<p class="start-kicker">探索</p>
+				<h3>Explorar kanji</h3>
+				<p>Digite qualquer kanji para ver a corrente dele sem iniciar o treino diário.</p>
+
+				<div class="input-action">
+					<input
+						id="kanjiInput"
+						name="kanji"
+						type="text"
+						maxlength="1"
+						placeholder="Digite um kanji"
+						autocomplete="off"
+					/>
+
+					<button id="searchKanjiButton" type="button">Ver corrente</button>
+				</div>
+			</div>
+		</section>
+
+		<section class="training-layout is-hidden" id="trainingPanel">
+			<section class="panel current-kanji-panel">
+				<fieldset class="current-kanji-fieldset">
+					<div class="current-header">
+						<div>
+							<p class="eyebrow" id="sessionModeLabel"></p>
+							<h3 id="currentTitle"></h3>
+						</div>
+
+						<span class="step-pill" id="stepCounter"></span>
+					</div>
+
+					<div class="kanji-display current-kanji-display" id="kanjiDisplay"></div>
+				</fieldset>
+			</section>
+
+			<section class="panel current-info-panel">
+				<fieldset>
+					<legend>Informações</legend>
+
+					<!-- Primeira linha: Ideia (50%) | Dados compactos (50%) -->
+					<dl class="info-list">
+						<div class="info-card info-card-meaning">
+							<dt>Ideia</dt>
+							<dd id="kanjiMeaning"></dd>
+						</div>
+
+						<div class="info-card info-card-stats">
+							<dt>Dados</dt>
+							<dd id="kanjiFrequency"></dd>
+						</div>
+
+						<div class="info-card info-card-readings">
+							<dt>Leituras</dt>
+							<dd id="kanjiReadings"></dd>
+						</div>
+					</dl>
+				</fieldset>
+
+				<fieldset>
+					<legend>Por que este kanji?</legend>
+					<ul class="reason-list" id="reasonList"></ul>
+				</fieldset>
+			</section>
+
+			<section class="panel wide">
+				<fieldset>
+					<legend>Palavras úteis para o kanji atual</legend>
+					<div class="word-list" id="wordList"></div>
+				</fieldset>
+			</section>
+
+			<section class="panel wide rating-panel-wrapper">
+				<div class="rating-panel" id="ratingPanel">
+					<div class="rating-title-row">
+						<div>
+							<p class="rating-kicker">Antes de avançar</p>
+							<h4>Como você entendeu este kanji?</h4>
+						</div>
+
+						<strong id="selectedRatingText">Selecione uma nota</strong>
+					</div>
+
+					<div class="rating-actions" id="ratingActions">
+						<button type="button" class="rating-button terrible" data-rating="terrible">
+							<strong>Péssimo</strong>
+							<span>Não lembrei nada</span>
+						</button>
+
+						<button type="button" class="rating-button bad" data-rating="bad">
+							<strong>Ruim</strong>
+							<span>Reconheci pouco</span>
+						</button>
+
+						<button type="button" class="rating-button good" data-rating="good">
+							<strong>Bom</strong>
+							<span>Entendi bem</span>
+						</button>
+
+						<button type="button" class="rating-button excellent" data-rating="excellent">
+							<strong>Excelente</strong>
+							<span>Foi fácil</span>
+						</button>
+					</div>
+
+					<button id="nextKanjiButton" type="button" class="primary-button next-button" disabled>
+						Selecionar nota para avançar
+					</button>
+				</div>
+			</section>
+
+			<section class="panel wide chain-panel">
+				<fieldset>
+					<legend>Corrente atual</legend>
+
+					<p class="chain-note">
+						A corrente mostra somente o que já passou nesta sessão. O próximo kanji não aparece antes de você avaliar o atual.
+					</p>
+
+					<div class="chain" id="chainList"></div>
+				</fieldset>
+			</section>
+		</section>
+	</main>
+</body>
+</html>

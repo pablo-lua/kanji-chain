@@ -1,7 +1,7 @@
 {
 	"type": "module",
 	"name": "kanji-chain",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"description": "Desktop app for discovering and studying kanji through chains of connected Japanese words.",
 	"main": "electron/entry.js",
 	"scripts": {
